@@ -1,0 +1,1 @@
+VideoVerse is a website generated with Sora2, designed to provide seamless video sharing, streaming, and management. It features advanced encoding, real-time collaboration, and secure storage, making it ideal for creators and teams seeking an efficient multimedia workflow.
