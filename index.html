@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="https://2z2tgm2kxablk.ok.kimi.link">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoVerse - Discover Amazing Videos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.4/pixi.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #1a1a1a;
+            --primary-light: #ffffff;
+            --accent-amber: #f59e0b;
+            --soft-gray: #6b7280;
+            --dark-gray: #374151;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-dark);
+            color: var(--primary-light);
+            overflow-x: hidden;
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, #1a1a1a 0%, #374151 50%, #1a1a1a 100%);
+            position: relative;
+        }
+        
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('resources/hero-main.png') center/cover;
+            opacity: 0.3;
+            z-index: 1;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(45deg, #f59e0b, #ffffff, #f59e0b);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .video-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(245, 158, 11, 0.3);
+        }
+        
+        .video-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(245, 158, 11, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1;
+        }
+        
+        .video-card:hover::before {
+            opacity: 1;
+        }
+        
+        .category-tab {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .category-tab.active {
+            background: var(--accent-amber);
+            color: var(--primary-dark);
+        }
+        
+        .category-tab:hover {
+            background: rgba(245, 158, 11, 0.2);
+        }
+        
+        .search-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .search-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+        
+        .floating-nav {
+            backdrop-filter: blur(20px);
+            background: rgba(26, 26, 26, 0.8);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.8));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .video-card:hover .video-overlay {
+            opacity: 1;
+        }
+        
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(245, 158, 11, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+        
+        .video-card:hover .play-button {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-amber);
+            transform: translateY(-5px);
+        }
+        
+        .particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .reveal-element.revealed {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particle Background -->
+    <div id="particle-bg" class="particle-bg"></div>
+    
+    <!-- Navigation -->
+    <nav class="floating-nav fixed top-0 left-0 right-0 z-50 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="font-display text-2xl font-bold gradient-text">
+                VideoVerse
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-amber-400 hover:text-amber-300 transition-colors font-medium">Home</a>
+                <a href="videos.html" class="text-white hover:text-amber-300 transition-colors font-medium">Videos</a>
+                <a href="generator.html" class="text-white hover:text-amber-300 transition-colors font-medium">Generator</a>
+                <a href="player.html" class="text-white hover:text-amber-300 transition-colors font-medium">Player</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <input type="text" id="search-input" placeholder="Search videos..." 
+                       class="search-input px-4 py-2 rounded-lg text-white placeholder-gray-400 focus:outline-none w-64">
+                <button class="bg-amber-500 hover:bg-amber-600 text-black px-4 py-2 rounded-lg font-medium transition-colors">
+                    Search
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="hero-bg min-h-screen flex items-center pt-20">
+        <div class="hero-content max-w-7xl mx-auto px-6 py-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="reveal-element">
+                    <h1 class="hero-title font-display text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+                        Discover
+                        <span class="gradient-text block">Amazing</span>
+                        Videos
+                    </h1>
+                    <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                        Explore a curated collection of stunning videos from around the world. 
+                        From cinematic nature documentaries to cutting-edge technology showcases, 
+                        find your next favorite video in our diverse library.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="scrollToVideos()" class="bg-amber-500 hover:bg-amber-600 text-black px-8 py-4 rounded-lg font-semibold text-lg transition-all transform hover:scale-105">
+                            Explore Videos
+                        </button>
+                        <button onclick="window.location.href='videos.html'" class="border-2 border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-black px-8 py-4 rounded-lg font-semibold text-lg transition-all">
+                            Browse Gallery
+                        </button>
+                        <button onclick="window.location.href='generator.html'" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all transform hover:scale-105">
+                            ✨ AI Video Generator
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="reveal-element">
+                    <div class="relative">
+                        <img src="resources/hero-abstract.png" alt="Video Universe" class="w-full h-auto rounded-2xl shadow-2xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent rounded-2xl"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Stats Section -->
+    <section class="py-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="stats-grid reveal-element">
+                <div class="stat-card p-6 rounded-xl text-center">
+                    <div class="text-4xl font-bold text-amber-400 mb-2" data-count="15000">0</div>
+                    <div class="text-gray-300">Videos Available</div>
+                </div>
+                <div class="stat-card p-6 rounded-xl text-center">
+                    <div class="text-4xl font-bold text-amber-400 mb-2" data-count="500">0</div>
+                    <div class="text-gray-300">Content Creators</div>
+                </div>
+                <div class="stat-card p-6 rounded-xl text-center">
+                    <div class="text-4xl font-bold text-amber-400 mb-2" data-count="50">0</div>
+                    <div class="text-gray-300">Categories</div>
+                </div>
+                <div class="stat-card p-6 rounded-xl text-center">
+                    <div class="text-4xl font-bold text-amber-400 mb-2" data-count="1">0</div>
+                    <div class="text-gray-300">Million Views</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Category Filter -->
+    <section class="py-20 px-6" id="videos-section">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mb-4">
+                    Featured <span class="gradient-text">Content</span>
+                </h2>
+                <p class="text-xl text-gray-300 max-w-3xl mx-auto">
+                    Explore our carefully curated selection of videos across different categories
+                </p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-4 mb-12 reveal-element">
+                <button class="category-tab active px-6 py-3 rounded-lg font-medium" data-category="all">
+                    All Videos
+                </button>
+                <button class="category-tab px-6 py-3 rounded-lg font-medium" data-category="nature">
+                    Nature & Travel
+                </button>
+                <button class="category-tab px-6 py-3 rounded-lg font-medium" data-category="tech">
+                    Technology
+                </button>
+                <button class="category-tab px-6 py-3 rounded-lg font-medium" data-category="art">
+                    Art & Creativity
+                </button>
+                <button class="category-tab px-6 py-3 rounded-lg font-medium" data-category="lifestyle">
+                    Lifestyle
+                </button>
+                <button class="category-tab px-6 py-3 rounded-lg font-medium" data-category="abstract">
+                    Abstract
+                </button>
+                <button class="category-tab px-6 py-3 rounded-lg font-medium" data-category="sora2">
+                    ✨ Sora2 AI
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Video Grid -->
+    <section class="pb-20 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div id="video-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Videos will be populated by JavaScript -->
+            </div>
+            
+            <div class="text-center mt-12">
+                <button id="load-more" class="bg-amber-500 hover:bg-amber-600 text-black px-8 py-4 rounded-lg font-semibold text-lg transition-all transform hover:scale-105">
+                    Load More Videos
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Creator Spotlight -->
+    <section class="py-20 px-6 bg-gray-900/50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 reveal-element">
+                <h2 class="font-display text-4xl lg:text-5xl font-bold mb-4">
+                    Creator <span class="gradient-text">Spotlight</span>
+                </h2>
+                <p class="text-xl text-gray-300">
+                    Meet the talented creators behind our amazing content
+                </p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="reveal-element bg-gray-800/50 p-6 rounded-xl border border-gray-700 hover:border-amber-500 transition-colors">
+                    <div class="w-20 h-20 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-2xl font-bold text-black">JD</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-center mb-2">Jordan Films</h3>
+                    <p class="text-gray-400 text-center mb-4">Nature & Travel Videographer</p>
+                    <p class="text-sm text-gray-300 text-center">
+                        Specializes in cinematic landscape photography and travel documentaries from around the globe.
+                    </p>
+                </div>
+                
+                <div class="reveal-element bg-gray-800/50 p-6 rounded-xl border border-gray-700 hover:border-amber-500 transition-colors">
+                    <div class="w-20 h-20 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-2xl font-bold text-white">TX</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-center mb-2">TechXplore</h3>
+                    <p class="text-gray-400 text-center mb-4">Technology Reviewer</p>
+                    <p class="text-sm text-gray-300 text-center">
+                        Creates in-depth reviews and showcases of the latest technology innovations and gadgets.
+                    </p>
+                </div>
+                
+                <div class="reveal-element bg-gray-800/50 p-6 rounded-xl border border-gray-700 hover:border-amber-500 transition-colors">
+                    <div class="w-20 h-20 bg-gradient-to-br from-pink-400 to-red-500 rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-2xl font-bold text-white">AC</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-center mb-2">ArtCore</h3>
+                    <p class="text-gray-400 text-center mb-4">Visual Effects Artist</p>
+                    <p class="text-sm text-gray-300 text-center">
+                        Pushes the boundaries of digital art with stunning visual effects and motion graphics.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="py-12 px-6 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="font-display text-2xl font-bold gradient-text mb-4">
+                VideoVerse
+            </div>
+            <p class="text-gray-400 mb-6">
+                Discover amazing videos from around the world
+            </p>
+            <div class="text-sm text-gray-500">
+                © 2024 VideoVerse. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    
+    <script src="main.js"></script>
+</body>
+</html>
